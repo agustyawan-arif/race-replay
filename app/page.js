@@ -5,11 +5,12 @@ import {
   Check, CircleOff, Crosshair, Download, Film, Gauge, Image as ImageIcon,
   Mountain, Pause, Play, RotateCcw, ScanLine, ShieldCheck, Upload, X, Zap,
 } from "lucide-react";
-import { clock, demo, kilometers, number, previewDuration, readActivity } from "../lib/activity";
-import { branding, replayTitle, story, titleFont } from "../lib/design";
+import { clock, demo, kilometers, number, readActivity } from "../lib/activity";
+import { branding, maxReplayDuration, replayDuration, replayTitle, story, titleFont } from "../lib/design";
 import { drawReplay, exportReplay, loadMedia } from "../lib/render";
 
 const demoProgress = .43;
+const secondsLabel = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 const initialBranding = { slu: true, capek: true };
 
 const templates = [
@@ -54,9 +55,9 @@ function SectionTitle({ id, children, hint }) {
   return <div className="section-title"><h2 id={id}>{children}</h2>{hint && <span>{hint}</span>}</div>;
 }
 
-function videoTime(video, progress) {
-  return Number.isFinite(video.duration) && video.duration > 0
-    ? progress * previewDuration % video.duration : 0;
+function videoTime(video, duration, progress) {
+  // Seek to the last visible frame rather than past the end of a short clip.
+  return Math.min(duration * progress, Math.max(0, video.duration - .001));
 }
 
 export default function Studio() {
@@ -64,7 +65,7 @@ export default function Studio() {
   const [fileName, setFileName] = useState("");
   const [mode, setMode] = useState("photo");
   const [assets, setAssets] = useState({});
-  const [samplePhoto, setSamplePhoto] = useState(null);
+  const [defaultPhoto, setDefaultPhoto] = useState(null);
   const [images, setImages] = useState({});
   const [template, setTemplate] = useState(templates[0]);
   const [enabled, setEnabled] = useState(initialBranding);
@@ -82,9 +83,9 @@ export default function Studio() {
 
   const demoMode = activity === null;
   const currentActivity = activity ?? demo;
-  const activeMedia = mode === "none" ? null : assets[mode]?.element
-    ?? (mode === "photo" && demoMode ? samplePhoto : null);
+  const activeMedia = assets[mode]?.element ?? (mode === "photo" ? defaultPhoto : null);
   const video = mode === "video" ? activeMedia : null;
+  const duration = replayDuration(mode, video?.duration);
   const renderOptions = {
     activity: currentActivity, media: activeMedia, logos: images, enabled, demoMode, template: template.id,
   };
@@ -98,7 +99,7 @@ export default function Studio() {
     document.fonts.load(titleFont, replayTitle).then(() => {
       if (!canceled && canvas.current) drawReplay(canvas.current, optionsRef.current, frameProgress.current);
     }).catch(() => {});
-    loadMedia("/lawu-demo.jpg", "photo").then(image => { if (!canceled) setSamplePhoto(image); }).catch(() => {});
+    loadMedia("/lawu-demo.jpg", "photo").then(image => { if (!canceled) setDefaultPhoto(image); }).catch(() => {});
     Promise.all(branding.map(async logo => [logo.id, await loadMedia(logo.url, "photo").catch(() => null)]))
       .then(items => { if (!canceled) setImages(Object.fromEntries(items)); });
     const urls = mediaUrls.current;
@@ -119,34 +120,44 @@ export default function Studio() {
       if (canvas.current) drawReplay(canvas.current, optionsRef.current, frameProgress.current);
     }
     video.addEventListener("seeked", redraw);
-    video.currentTime = videoTime(video, frameProgress.current);
+    video.currentTime = videoTime(video, duration, frameProgress.current);
     return () => video.removeEventListener("seeked", redraw);
-  }, [video, playing, locked, progress]);
+  }, [video, duration, playing, locked, progress]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !duration) return;
     let first;
     let frame;
+    let canceled = false;
     const initial = frameProgress.current;
-    if (video) {
-      video.loop = true;
-      video.currentTime = videoTime(video, initial);
-      video.play().catch(() => {});
-    }
     function tick(now) {
       first ??= now;
-      const next = Math.min(1, initial + (now - first) / (previewDuration * 1000));
+      const next = video
+        ? (video.ended ? 1 : Math.min(1, video.currentTime / duration))
+        : Math.min(1, initial + (now - first) / (duration * 1000));
       frameProgress.current = next;
       setProgress(next);
       if (next < 1) frame = requestAnimationFrame(tick);
       else setPlaying(false);
     }
-    frame = requestAnimationFrame(tick);
+    if (video) {
+      video.currentTime = videoTime(video, duration, initial);
+      video.play().then(() => {
+        if (!canceled) frame = requestAnimationFrame(tick);
+      }).catch(() => {
+        if (canceled) return;
+        setPlaying(false);
+        setMediaError("Video tidak bisa diputar. Coba pilih klip lain.");
+      });
+    } else {
+      frame = requestAnimationFrame(tick);
+    }
     return () => {
+      canceled = true;
       cancelAnimationFrame(frame);
       video?.pause();
     };
-  }, [playing, video]);
+  }, [playing, video, duration]);
 
   function seek(value) {
     frameProgress.current = value;
@@ -165,7 +176,6 @@ export default function Studio() {
       setActivity(result);
       setFileName(file.name);
       setExportMessage("");
-      if (demoMode && mode === "photo" && !assets.photo) setMode("none");
       seek(0);
     } catch (error) {
       setFitError(error.message);
@@ -219,12 +229,11 @@ export default function Studio() {
       // Give the preview effect time to stop its own video playback before recording.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (video) {
-        video.loop = true;
         video.currentTime = 0;
         await video.play();
       }
       drawReplay(output, renderOptions, 0);
-      const blob = await exportReplay(output, value => {
+      const blob = await exportReplay(output, duration, value => {
         drawReplay(output, renderOptions, value);
         drawReplay(canvas.current, renderOptions, value);
       }, value => setExporting(Math.round(value * 100)));
@@ -289,7 +298,7 @@ export default function Studio() {
                 {mode !== "none" && (
                   <div className="media-controls">
                     <Dropzone title={loadingMedia ? "Membuka media…" : assets[mode]?.name || (mode === "photo" ? "Tambahkan foto" : "Tambahkan video")}
-                      hint={mode === "photo" ? (demoMode && !assets.photo ? "Pratinjau memakai foto contoh" : "JPG, PNG, atau WebP") : "MP4 atau WebM · 20 detik pertama · tanpa audio"}
+                      hint={mode === "photo" ? (!assets.photo ? "Foto bawaan SLU · 30 detik" : "JPG, PNG, atau WebP · 30 detik") : `Ikuti durasi klip · maks. ${maxReplayDuration} detik · tanpa audio`}
                       accept={mode === "photo" ? "image/*" : "video/*,.mp4,.webm,.mov"}
                       icon={mode === "photo" ? ImageIcon : Film}
                       onFile={file => useMedia(file, mode)} loaded={!!assets[mode]} disabled={!!loadingMedia} />
@@ -339,7 +348,7 @@ export default function Studio() {
             </div>
             <div className="preview-footer">
               <div className="playback">
-                <button type="button" className="play-button icon-button" disabled={locked}
+                <button type="button" className="play-button icon-button" disabled={locked || missingMedia}
                   aria-label={playing ? "Jeda" : "Putar"} onClick={() => {
                     if (!playing && progress >= 1) seek(0);
                     setPlaying(!playing);
@@ -348,7 +357,7 @@ export default function Studio() {
                   disabled={locked} value={locked ? exporting / 100 : progress}
                   style={{ "--seek": `${(locked ? exporting / 100 : progress) * 100}%` }}
                   onChange={event => { setPlaying(false); seek(Number(event.target.value)); }} />
-                <span className="timer">{String(Math.floor((locked ? exporting / 100 : progress) * previewDuration)).padStart(2, "0")} / {previewDuration} dtk</span>
+                <span className="timer">{String(Math.floor((locked ? exporting / 100 : progress) * duration)).padStart(2, "0")} / {duration ? secondsLabel.format(duration) : "—"} dtk</span>
                 <button type="button" className="icon-button reset-button" disabled={locked} aria-label="Kembali ke awal"
                   onClick={() => { setPlaying(false); seek(0); }}><RotateCcw size={16} /></button>
               </div>

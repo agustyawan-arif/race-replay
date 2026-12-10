@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Buka [localhost:3000](http://localhost:3000). Studio sudah berisi contoh dengan data rute ilustratif agar dapat dicoba sebelum mengunggah file. Aset contoh menggunakan foto Lawu dari materi proyek lokal.
+Buka [localhost:3000](http://localhost:3000). Studio sudah berisi contoh dengan data rute ilustratif agar dapat dicoba sebelum mengunggah file. Mode Foto menggunakan foto bawaan SLU sampai kamu memilih gambar sendiri.
 
 ## GitHub dan Vercel
 
@@ -26,5 +26,5 @@ Impor repositori lewat **Add New → Project** di [Vercel](https://vercel.com/ne
 ## File dan hasil ekspor
 
 - FIT aktivitas perlu memuat setidaknya dua titik GPS dengan waktu berbeda. File FIT, foto, dan video diproses di browser. Aplikasi tidak mengirim file itu ke server atau menyimpannya ke penyimpanan persisten. Hasil video tersimpan sebagai unduhan saat kamu mengekspor.
-- Video diekspor dalam format Instagram Story 9:16 (1080 × 1920). Replay berdurasi 20 detik. Klip latar yang lebih pendek diulang dan audio dibisukan.
+- Video diekspor dalam format Instagram Story 9:16 (1080 × 1920). Replay dengan foto dan tanpa media berdurasi 30 detik. Replay dengan klip mengikuti durasi video hingga 30 detik. Audio klip dibisukan.
 - Browser merekam MP4 jika tersedia atau WebM. Biarkan tab tetap aktif saat merekam.
