@@ -279,64 +279,66 @@ export default function Studio() {
         <div className="studio-grid">
           <form className="editor" onSubmit={event => event.preventDefault()}>
             <fieldset disabled={locked}>
-              <section className="editor-section" aria-labelledby="activity">
-                <SectionTitle id="activity">Aktivitas FIT</SectionTitle>
-                <Dropzone title={reading ? "Membaca aktivitas…" : fileName || "Pilih file .FIT"}
-                  hint={fileName ? `${kilometers.format(activity.meters / 1000)} km · ${clock(activity.seconds)}` : "Rekaman dengan rute GPS · maks. 40 MB"}
-                  accept=".fit" onFile={useFit} loaded={!!fileName} disabled={reading} />
-                {fitError && <p className="error" role="alert">{fitError}</p>}
-              </section>
+              <div className="editor-sections">
+                <section className="editor-section" aria-labelledby="activity">
+                  <SectionTitle id="activity">Aktivitas FIT</SectionTitle>
+                  <Dropzone title={reading ? "Membaca aktivitas…" : fileName || "Pilih file .FIT"}
+                    hint={fileName ? `${kilometers.format(activity.meters / 1000)} km · ${clock(activity.seconds)}` : "Rekaman dengan rute GPS · maks. 40 MB"}
+                    accept=".fit" onFile={useFit} loaded={!!fileName} disabled={reading} />
+                  {fitError && <p className="error" role="alert">{fitError}</p>}
+                </section>
 
-              <section className="editor-section" aria-labelledby="background">
-                <SectionTitle id="background" hint="Opsional">Latar replay</SectionTitle>
-                <div className="segmented" aria-label="Jenis latar">
-                  {mediaOptions.map(({ id, label, Icon }) => (
-                    <button type="button" key={id} aria-pressed={mode === id} disabled={!!loadingMedia} onClick={() => {
-                      setMode(id);
-                      setPlaying(false);
-                      setMediaError("");
-                    }}><Icon size={16} />{label}</button>
-                  ))}
-                </div>
-                {mode !== "none" && (
-                  <div className="media-controls">
-                    <Dropzone title={loadingMedia ? "Membuka media…" : assets[mode]?.name || (mode === "photo" ? "Tambahkan foto" : "Tambahkan video")}
-                      hint={mode === "photo" ? (!assets.photo ? "Foto bawaan SLU · 30 detik" : "JPG, PNG, atau WebP · 30 detik") : `Ikuti durasi klip · maks. ${maxReplayDuration} detik · tanpa audio`}
-                      accept={mode === "photo" ? "image/*" : "video/*,.mp4,.webm,.mov"}
-                      icon={mode === "photo" ? ImageIcon : Film}
-                      onFile={file => useMedia(file, mode)} loaded={!!assets[mode]} disabled={!!loadingMedia} />
-                    {assets[mode] && <button type="button" className="icon-button remove-media" onClick={removeMedia} aria-label="Hapus media"><X size={16} /></button>}
+                <section className="editor-section" aria-labelledby="background">
+                  <SectionTitle id="background" hint="Opsional">Latar replay</SectionTitle>
+                  <div className="segmented" aria-label="Jenis latar">
+                    {mediaOptions.map(({ id, label, Icon }) => (
+                      <button type="button" key={id} aria-pressed={mode === id} disabled={!!loadingMedia} onClick={() => {
+                        setMode(id);
+                        setPlaying(false);
+                        setMediaError("");
+                      }}><Icon size={16} aria-hidden="true" /><span>{label}</span></button>
+                    ))}
                   </div>
-                )}
-                {mediaError && <p className="error" role="alert">{mediaError}</p>}
-              </section>
+                  {mode !== "none" && (
+                    <div className="media-controls">
+                      <Dropzone title={loadingMedia ? "Membuka media…" : assets[mode]?.name || (mode === "photo" ? "Tambahkan foto" : "Tambahkan video")}
+                        hint={mode === "photo" ? (!assets.photo ? "Foto bawaan SLU · 30 detik" : "JPG, PNG, atau WebP · 30 detik") : `Ikuti durasi klip · maks. ${maxReplayDuration} detik · tanpa audio`}
+                        accept={mode === "photo" ? "image/*" : "video/*,.mp4,.webm,.mov"}
+                        icon={mode === "photo" ? ImageIcon : Film}
+                        onFile={file => useMedia(file, mode)} loaded={!!assets[mode]} disabled={!!loadingMedia} />
+                      {assets[mode] && <button type="button" className="icon-button remove-media" onClick={removeMedia} aria-label="Hapus media"><X size={16} /></button>}
+                    </div>
+                  )}
+                  {mediaError && <p className="error" role="alert">{mediaError}</p>}
+                </section>
 
-              <section className="editor-section" aria-labelledby="overlay">
-                <SectionTitle id="overlay">Template</SectionTitle>
-                <div className="template-grid" role="group" aria-label="Template replay">
-                  {templates.map(option => (
-                    <button className={`template-card ${option.id}`} type="button" key={option.id}
-                      aria-pressed={template === option} onClick={() => {
-                        setTemplate(option);
-                        setExportMessage("");
-                      }}>
-                      <span className="template-icon"><option.Icon size={21} aria-hidden="true" /></span>
-                      <span><strong>{option.name}</strong><small>{option.description}</small></span>
-                    </button>
-                  ))}
-                </div>
-              </section>
+                <section className="editor-section" aria-labelledby="overlay">
+                  <SectionTitle id="overlay">Template</SectionTitle>
+                  <div className="template-grid" role="group" aria-label="Template replay">
+                    {templates.map(option => (
+                      <button className={`template-card ${option.id}`} type="button" key={option.id}
+                        aria-pressed={template === option} onClick={() => {
+                          setTemplate(option);
+                          setExportMessage("");
+                        }}>
+                        <span className="template-icon"><option.Icon size={21} aria-hidden="true" /></span>
+                        <span><strong>{option.name}</strong><small>{option.description}</small></span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
 
-              <section className="editor-section brand-section" aria-labelledby="logos">
-                <SectionTitle id="logos">Logo</SectionTitle>
-                <div className="brand-grid">
-                  {branding.map(({ id, name }) => <label key={id} className="brand-toggle">
-                    <input type="checkbox" checked={enabled[id]}
-                      onChange={event => setEnabled({ ...enabled, [id]: event.target.checked })} />
-                    {name}
-                  </label>)}
-                </div>
-              </section>
+                <section className="editor-section brand-section" aria-labelledby="logos">
+                  <SectionTitle id="logos">Logo</SectionTitle>
+                  <div className="brand-grid">
+                    {branding.map(({ id, name }) => <label key={id} className="brand-toggle">
+                      <input type="checkbox" checked={enabled[id]}
+                        onChange={event => setEnabled({ ...enabled, [id]: event.target.checked })} />
+                      {name}
+                    </label>)}
+                  </div>
+                </section>
+              </div>
             </fieldset>
           </form>
 
