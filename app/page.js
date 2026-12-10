@@ -5,7 +5,7 @@ import {
   Check, CircleHelp, CircleOff, Crosshair, Download, Film, Gauge, Image as ImageIcon,
   Mountain, Pause, Play, RotateCcw, ScanLine, ShieldCheck, Upload, X, Zap,
 } from "lucide-react";
-import { buildSmoothedMetrics, clock, demo, kilometers, number, readActivity } from "../lib/activity";
+import { buildRouteHighlights, buildSmoothedMetrics, clock, demo, kilometers, number, readActivity } from "../lib/activity";
 import { branding, isSummaryFrame, maxReplayDuration, replayDuration, replayTitle, sourceUrl, story, summaryDuration, titleFont } from "../lib/design";
 import { drawReplay, exportReplay, loadMedia } from "../lib/render";
 
@@ -92,11 +92,12 @@ export default function Studio() {
   const activeMedia = assets[mode]?.element ?? (mode === "photo" ? defaultPhoto : null);
   const video = mode === "video" ? activeMedia : null;
   const duration = replayDuration(mode, video?.duration);
+  const routeTimeline = useMemo(() => buildRouteHighlights(currentActivity, duration - summaryDuration), [currentActivity, duration]);
   const smoothedMetrics = useMemo(() => metricMode === "smooth"
-    ? buildSmoothedMetrics(currentActivity, duration - summaryDuration) : [], [currentActivity, duration, metricMode]);
+    ? buildSmoothedMetrics(currentActivity, routeTimeline.motionSeconds) : [], [currentActivity, routeTimeline.motionSeconds, metricMode]);
   const renderOptions = {
     activity: currentActivity, media: activeMedia, logos: images, enabled, demoMode, template: template.id,
-    duration, smoothedMetrics,
+    duration, routeTimeline, smoothedMetrics,
   };
   const optionsRef = useRef(renderOptions);
   const locked = exporting !== null;
