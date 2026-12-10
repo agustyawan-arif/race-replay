@@ -1,1 +1,30 @@
-# race-replay
+# Race Replay by Nomadiction
+
+Editor Next.js untuk mengubah rekaman lari FIT menjadi video replay. Pilih latar tanpa media, satu foto, atau satu video. Racing memakai speedometer melingkar dengan aksen merah. Energy memakai speed bar horizontal, panel metrik ringkas, dan peta mini dengan aksen lime. Futuristic memakai garis HUD oranye dengan indikator kecepatan dan detak jantung di sisi video. Cyber memakai aksen toska, speedometer holografik, dan indikator detak jantung vertikal. Semua template menampilkan data FIT di atas latar yang dipilih. Kemiringan dihitung dari perubahan jarak dan elevasi saat FIT tidak menyertakan nilai kemiringan. Metrik yang tidak tersedia ditandai dengan garis. Logo hitam Siksorogo Lawu Ultra dan Capek Itu Apa dapat diaktifkan terpisah. Footer menampilkan kredit `Created by @nomadiction___` di kiri dan URL sementara `example.com` di kanan.
+
+## Pengembangan lokal
+
+Gunakan Node.js 22.
+
+```sh
+npm ci
+npm run dev
+```
+
+Buka [localhost:3000](http://localhost:3000). Studio sudah berisi contoh dengan data rute ilustratif agar dapat dicoba sebelum mengunggah file. Aset contoh menggunakan foto Lawu dari materi proyek lokal.
+
+## GitHub dan Vercel
+
+Push branch `main` dari folder ini ke [agustyawan-arif/race-replay](https://github.com/agustyawan-arif/race-replay).
+
+```sh
+git push -u origin main
+```
+
+Impor repositori lewat **Add New → Project** di [Vercel](https://vercel.com/new). Pilih preset **Next.js**, biarkan **Root Directory** di root repositori (`./`), dan gunakan Node.js 22.x. Build memakai `npm run build`. Environment variable, database, dan API key tidak diperlukan.
+
+## File dan hasil ekspor
+
+- FIT aktivitas perlu memuat setidaknya dua titik GPS dengan waktu berbeda. File FIT, foto, dan video dibaca di browser dan tidak dikirim ke server.
+- Video diekspor dalam format Instagram Story 9:16 (1080 × 1920). Replay berdurasi 20 detik. Klip latar yang lebih pendek diulang dan audio dibisukan.
+- Browser merekam MP4 jika tersedia atau WebM. Biarkan tab tetap aktif saat merekam.
