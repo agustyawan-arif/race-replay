@@ -126,13 +126,30 @@ export default function Studio() {
   });
 
   useEffect(() => {
+    if (!video) return;
+    function handleError() {
+      setPlaying(false);
+      setMediaError("Browser tidak bisa memutar video ini. Coba ekspor ulang sebagai MP4 (H.264).");
+    }
+    if (video.error) handleError();
+    video.addEventListener("error", handleError);
+    return () => video.removeEventListener("error", handleError);
+  }, [video]);
+
+  useEffect(() => {
     if (!video || playing || locked) return;
     function redraw() {
       if (canvas.current) drawReplay(canvas.current, optionsRef.current, frameProgress.current);
     }
-    video.addEventListener("seeked", redraw);
-    video.currentTime = videoTime(video, duration, frameProgress.current);
-    return () => video.removeEventListener("seeked", redraw);
+    const frameEvents = ["loadeddata", "canplay", "seeked"];
+    for (const event of frameEvents) video.addEventListener(event, redraw);
+    const time = videoTime(video, duration, frameProgress.current);
+    // Request a frame even when the browser only preloaded metadata at time zero.
+    const firstFrame = video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && time === 0;
+    video.currentTime = firstFrame ? Math.min(.001, video.duration / 2) : time;
+    return () => {
+      for (const event of frameEvents) video.removeEventListener(event, redraw);
+    };
   }, [video, duration, playing, locked, progress]);
 
   useEffect(() => {
