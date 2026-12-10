@@ -254,23 +254,23 @@ export default function Studio() {
           <div className="identity"><span className="brand-icon"><Mountain size={21} strokeWidth={2.5} /></span>
             <span>Race Replay<span className="identity-byline"> by Nomadiction</span></span>
           </div>
-          <span className="privacy"><ShieldCheck size={16} /> Diproses di perangkatmu</span>
+          <span className="privacy"><ShieldCheck size={16} aria-hidden="true" /> File diproses di browser</span>
         </div>
       </header>
 
       <main className="workspace">
         <div className="intro">
-          <h1>Bikin race replay<span>.</span></h1>
-          <p>Ubah aktivitas lari jadi Instagram Story dengan overlay pilihanmu.</p>
+          <h1>Replay SLU<span>.</span></h1>
+          <p>Instagram Story dari rekaman Siksorogo Lawu Ultra.</p>
         </div>
 
         <div className="studio-grid">
           <form className="editor" onSubmit={event => event.preventDefault()}>
             <fieldset disabled={locked}>
               <section className="editor-section" aria-labelledby="activity">
-                <SectionTitle id="activity">Aktivitas FIT</SectionTitle>
-                <Dropzone title={reading ? "Membaca aktivitas…" : fileName || "Unggah file .FIT"}
-                  hint={fileName ? `${kilometers.format(activity.meters / 1000)} km · ${clock(activity.seconds)}` : "File aktivitas dengan rute GPS · maks. 40 MB"}
+                <SectionTitle id="activity">Aktivitas SLU</SectionTitle>
+                <Dropzone title={reading ? "Membaca aktivitas…" : fileName || "Pilih file .FIT"}
+                  hint={fileName ? `${kilometers.format(activity.meters / 1000)} km · ${clock(activity.seconds)}` : "Rekaman dengan rute GPS · maks. 40 MB"}
                   accept=".fit" onFile={useFit} loaded={!!fileName} disabled={reading} />
                 {fitError && <p className="error" role="alert">{fitError}</p>}
               </section>

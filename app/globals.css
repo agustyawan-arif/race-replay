@@ -34,9 +34,9 @@ h1 { font-size: clamp(2.7rem, 5.2vw, 4.35rem); line-height: .99; font-weight: 85
 h1 span { color: #65822c; }
 .intro p { color: var(--muted); margin-top: 14px; line-height: 1.55; font-size: 1rem; }
 
-.studio-grid { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(440px, 7fr); align-items: start; gap: 23px; }
-.editor { background: var(--card); border: 1px solid var(--edge); border-radius: 20px; overflow: hidden; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.studio-grid { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(440px, 7fr); align-items: stretch; gap: 23px; }
+.editor { display: grid; background: var(--card); border: 1px solid var(--edge); border-radius: 20px; overflow: hidden; }
+.editor fieldset { display: grid; border: 0; margin: 0; padding: 0; min-width: 0; }
 .editor-section { padding: 21px 23px; }
 .editor-section + .editor-section { border-top: 1px solid #eceee5; }
 .section-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 13px; }
@@ -64,7 +64,7 @@ small { color: var(--muted); font-size: .75rem; }
 .media-controls > label { flex: 1; }
 .remove-media { flex: none; color: #566453; border: 1px solid var(--edge) !important; background: #fff !important; }
 
-.template-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.template-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
 .template-card { display: flex; align-items: center; gap: 8px; border: 1px solid var(--edge); color: var(--ink); border-radius: 9px; background: #fff; padding: 8px; text-align: left; min-height: 57px; }
 .template-card:hover:not(:disabled) { border-color: var(--template-edge); }
 .template-card[aria-pressed="true"] { border-color: var(--template-edge); background: var(--template-bg); box-shadow: inset 0 0 0 1px var(--template-edge); }
@@ -80,13 +80,13 @@ small { color: var(--muted); font-size: .75rem; }
 .brand-toggle { display: inline-flex; gap: 5px; align-items: center; color: #475547; font-size: .75rem; font-weight: 650; cursor: pointer; }
 .brand-toggle input { accent-color: #546e3a; width: 15px; height: 15px; margin: 0; }
 
-.preview-shell { background: var(--forest); color: #f7f8ec; border: 1px solid #20291f; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 24px #26332313; }
+.preview-shell { display: flex; flex-direction: column; background: var(--forest); color: #f7f8ec; border: 1px solid #20291f; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 24px #26332313; }
 .preview-heading { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 14px 16px 14px 19px; }
 .preview-heading > div:first-child { display: flex; align-items: center; gap: 11px; }
 .preview-heading h2 { font-size: 1.01rem; letter-spacing: -.02em; }
 .preview-caption { font-size: .75rem; color: #c4cdbd; white-space: nowrap; }
 .story-format { display: inline-block; padding: 7px 9px; border-radius: 7px; border: 1px solid #4c5c4c; background: #18221b; color: #e5eedf; font-size: .75rem; font-weight: 650; white-space: nowrap; }
-.stage { container-type: size; height: 514px; display: grid; place-items: center; position: relative; overflow: hidden; border-block: 1px solid #435044; background-color: #151d17; background-image: radial-gradient(#64715c53 1px, transparent 1px), radial-gradient(ellipse at 50% 46%, #334331, transparent 70%); background-size: 20px 20px, 100% 100%; }
+.stage { container-type: size; flex: 1 0 auto; height: 514px; display: grid; place-items: center; position: relative; overflow: hidden; border-block: 1px solid #435044; background-color: #151d17; background-image: radial-gradient(#64715c53 1px, transparent 1px), radial-gradient(ellipse at 50% 46%, #334331, transparent 70%); background-size: 20px 20px, 100% 100%; }
 .stage canvas { display: block; height: min(calc(100cqh - 28px), calc((100cqw - 26px) / (9 / 16))); width: auto; aspect-ratio: 9 / 16; background: #1c2820; border-radius: 9px; box-shadow: 0 9px 32px #080f09ac; outline: 1px solid #e0f2c969; }
 .preview-footer { padding: 12px 17px 15px; }
 .playback { display: flex; align-items: center; gap: 11px; }
@@ -108,7 +108,7 @@ small { color: var(--muted); font-size: .75rem; }
   .stage { height: 474px; }
 }
 
-@media (max-width: 690px) {
+@media (max-width: 700px) {
   .workspace { padding: 30px 14px 28px; }
   .topbar-inner { min-height: 56px; padding-inline: 14px; gap: 10px; }
   .identity { gap: 7px; font-size: .94rem; }

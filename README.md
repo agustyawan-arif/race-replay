@@ -1,6 +1,6 @@
 # Race Replay by Nomadiction
 
-Editor Next.js untuk mengubah rekaman lari FIT menjadi video replay. Pilih latar tanpa media, satu foto, atau satu video. Racing memakai speedometer melingkar dengan aksen merah. Energy memakai speed bar horizontal, panel metrik ringkas, dan peta mini dengan aksen lime. Futuristic memakai garis HUD oranye dengan indikator kecepatan dan detak jantung di sisi video. Cyber memakai aksen toska, speedometer holografik, dan indikator detak jantung vertikal. Semua template menampilkan data FIT di atas latar yang dipilih. Kemiringan dihitung dari perubahan jarak dan elevasi saat FIT tidak menyertakan nilai kemiringan. Metrik yang tidak tersedia ditandai dengan garis. Logo hitam Siksorogo Lawu Ultra dan Capek Itu Apa dapat diaktifkan terpisah. Footer menampilkan kredit `Created by @nomadiction___` di kiri dan URL sementara `example.com` di kanan.
+Editor Next.js untuk membuat Instagram Story dari rekaman Siksorogo Lawu Ultra. [Buka Race Replay](https://nomadiction-replay.vercel.app). Pilih latar tanpa media, satu foto, atau satu video. Racing memakai speedometer melingkar dengan aksen merah. Energy memakai speed bar horizontal, panel metrik ringkas, dan peta mini dengan aksen lime. Futuristic memakai garis HUD oranye dengan indikator kecepatan dan detak jantung di sisi video. Cyber memakai aksen toska, speedometer holografik, dan indikator detak jantung vertikal. Semua template menampilkan data FIT di atas latar yang dipilih. Kemiringan dihitung dari perubahan jarak dan elevasi saat FIT tidak menyertakan nilai kemiringan. Metrik yang tidak tersedia ditandai dengan garis. Logo hitam Siksorogo Lawu Ultra dan Capek Itu Apa dapat diaktifkan terpisah. Footer menampilkan kredit `Created by @nomadiction___` di kiri dan URL situs `https://nomadiction-replay.vercel.app` di kanan.
 
 ## Pengembangan lokal
 
@@ -25,6 +25,6 @@ Impor repositori lewat **Add New → Project** di [Vercel](https://vercel.com/ne
 
 ## File dan hasil ekspor
 
-- FIT aktivitas perlu memuat setidaknya dua titik GPS dengan waktu berbeda. File FIT, foto, dan video dibaca di browser dan tidak dikirim ke server.
+- FIT aktivitas perlu memuat setidaknya dua titik GPS dengan waktu berbeda. File FIT, foto, dan video diproses di browser. Aplikasi tidak mengirim file itu ke server atau menyimpannya ke penyimpanan persisten. Hasil video tersimpan sebagai unduhan saat kamu mengekspor.
 - Video diekspor dalam format Instagram Story 9:16 (1080 × 1920). Replay berdurasi 20 detik. Klip latar yang lebih pendek diulang dan audio dibisukan.
 - Browser merekam MP4 jika tersedia atau WebM. Biarkan tab tetap aktif saat merekam.
