@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Race Replay by Nomadiction",
-  description: "Buat Instagram Story dari rekaman Siksorogo Lawu Ultra. File FIT, foto, dan video diproses langsung di browser.",
+  description: "Buat video Instagram Story dari rekaman aktivitas FIT. File FIT, foto, dan video tetap di perangkatmu.",
 };
 
 export default function RootLayout({ children }) {

@@ -6,7 +6,7 @@ import {
   Mountain, Pause, Play, RotateCcw, ScanLine, ShieldCheck, Upload, X, Zap,
 } from "lucide-react";
 import { clock, demo, kilometers, number, readActivity } from "../lib/activity";
-import { branding, maxReplayDuration, replayDuration, replayTitle, story, titleFont } from "../lib/design";
+import { branding, maxReplayDuration, replayDuration, replayTitle, sourceUrl, story, titleFont } from "../lib/design";
 import { drawReplay, exportReplay, loadMedia } from "../lib/render";
 
 const demoProgress = .43;
@@ -263,21 +263,24 @@ export default function Studio() {
           <div className="identity"><span className="brand-icon"><Mountain size={21} strokeWidth={2.5} /></span>
             <span>Race Replay<span className="identity-byline"> by Nomadiction</span></span>
           </div>
-          <span className="privacy"><ShieldCheck size={16} aria-hidden="true" /> File diproses di browser</span>
+          <div className="topbar-meta">
+            <span className="privacy"><ShieldCheck size={16} aria-hidden="true" /> File tetap di perangkatmu</span>
+            <a className="source-link" href={sourceUrl} target="_blank" rel="noreferrer" aria-label="Kode sumber di GitHub">GitHub</a>
+          </div>
         </div>
       </header>
 
       <main className="workspace">
         <div className="intro">
-          <h1>Replay SLU<span>.</span></h1>
-          <p>Instagram Story dari rekaman Siksorogo Lawu Ultra.</p>
+          <h1>Bikin race replay<span>.</span></h1>
+          <p>Jadikan rekaman aktivitas FIT sebagai video Instagram Story.</p>
         </div>
 
         <div className="studio-grid">
           <form className="editor" onSubmit={event => event.preventDefault()}>
             <fieldset disabled={locked}>
               <section className="editor-section" aria-labelledby="activity">
-                <SectionTitle id="activity">Aktivitas SLU</SectionTitle>
+                <SectionTitle id="activity">Aktivitas FIT</SectionTitle>
                 <Dropzone title={reading ? "Membaca aktivitas…" : fileName || "Pilih file .FIT"}
                   hint={fileName ? `${kilometers.format(activity.meters / 1000)} km · ${clock(activity.seconds)}` : "Rekaman dengan rute GPS · maks. 40 MB"}
                   accept=".fit" onFile={useFit} loaded={!!fileName} disabled={reading} />
