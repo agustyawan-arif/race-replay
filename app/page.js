@@ -11,7 +11,7 @@ import { drawReplay, exportReplay, loadMedia, previewVideoFrame } from "../lib/r
 
 const demoProgress = .43;
 const secondsLabel = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
-const initialBranding = { slu: true, capek: true };
+const initialBranding = { title: true, slu: true, capek: true };
 
 const templates = [
   { id: "racing", name: "Racing", description: "Dial merah", Icon: Gauge },
@@ -65,6 +65,38 @@ function videoTime(video, duration, progress) {
   return Math.min(duration * progress, Math.max(0, video.duration - .001));
 }
 
+function waitForVideoFrame(video, time) {
+  return new Promise((resolve, reject) => {
+    const stop = previewVideoFrame(video, time, () => {
+      clearTimeout(timeout);
+      stop();
+      resolve();
+    });
+    const timeout = setTimeout(() => {
+      stop();
+      reject(new Error("Frame video belum siap. Geser slider sedikit atau coba lagi."));
+    }, 4000);
+  });
+}
+
+function createStoryCanvas() {
+  const canvas = document.createElement("canvas");
+  canvas.width = story.width;
+  canvas.height = story.height;
+  return canvas;
+}
+
+function saveDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 export default function Studio() {
   const [activity, setActivity] = useState(null);
   const [fileName, setFileName] = useState("");
@@ -80,6 +112,7 @@ export default function Studio() {
   const [reading, setReading] = useState(false);
   const [loadingMedia, setLoadingMedia] = useState(null);
   const [exporting, setExporting] = useState(null);
+  const [savingImage, setSavingImage] = useState(false);
   const [fitError, setFitError] = useState("");
   const [mediaError, setMediaError] = useState("");
   const [exportMessage, setExportMessage] = useState("");
@@ -100,8 +133,9 @@ export default function Studio() {
     duration, routeTimeline, smoothedMetrics,
   };
   const optionsRef = useRef(renderOptions);
-  const locked = exporting !== null;
-  const displayedProgress = locked ? exporting / 100 : progress;
+  const recording = exporting !== null;
+  const locked = recording || savingImage;
+  const displayedProgress = recording ? exporting / 100 : progress;
   const loadPending = reading || !!loadingMedia;
   const missingMedia = mode !== "none" && !activeMedia;
 
@@ -237,14 +271,41 @@ export default function Studio() {
     setMediaError("");
   }
 
+  function exportName() {
+    const slug = fileName.replace(/\.fit$/i, "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return `${slug || "race"}-${template.id}`;
+  }
+
+  async function downloadImage() {
+    if (locked || loadPending || missingMedia) return;
+    const position = frameProgress.current;
+    setPlaying(false);
+    video?.pause();
+    setSavingImage(true);
+    setExportMessage("");
+    try {
+      await document.fonts.load(titleFont, replayTitle).catch(() => {});
+      if (video) await waitForVideoFrame(video, videoTime(video, duration, position));
+      const output = createStoryCanvas();
+      drawReplay(output, renderOptions, position);
+      const blob = await new Promise(resolve => output.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("Gambar gagal dibuat. Coba lagi.");
+      const frame = isSummaryFrame(duration, position) ? "summary" : `frame-${Math.floor(position * duration)}s`;
+      saveDownload(blob, `${exportName()}-${frame}.png`);
+      setExportMessage("Gambar PNG selesai dibuat.");
+    } catch (error) {
+      setExportMessage(error.message || "Gambar gagal diekspor. Coba lagi.");
+    } finally {
+      setSavingImage(false);
+    }
+  }
+
   async function download() {
     if (locked || loadPending || missingMedia) return;
     setPlaying(false);
     setExportMessage("");
     setExporting(0);
-    const output = document.createElement("canvas");
-    output.width = story.width;
-    output.height = story.height;
+    const output = createStoryCanvas();
     try {
       await document.fonts.load(titleFont, replayTitle).catch(() => {});
       // Give the preview effect time to stop its own video playback before recording.
@@ -259,15 +320,7 @@ export default function Studio() {
         drawReplay(canvas.current, renderOptions, value);
       }, value => setExporting(Math.round(value * 100)));
       const extension = blob.type.startsWith("video/mp4") ? "mp4" : "webm";
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      const slug = fileName.replace(/\.fit$/i, "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      link.href = url;
-      link.download = `${slug || "race"}-${template.id}-story.${extension}`;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      saveDownload(blob, `${exportName()}-story.${extension}`);
       setExportMessage(`Replay ${extension.toUpperCase()} selesai dibuat.`);
     } catch (error) {
       setExportMessage(error.message || "Video gagal diekspor. Coba lagi.");
@@ -371,9 +424,9 @@ export default function Studio() {
                 </section>
 
                 <section className="editor-section brand-section" aria-labelledby="logos">
-                  <SectionTitle id="logos">Logo</SectionTitle>
+                  <SectionTitle id="logos">Judul dan logo</SectionTitle>
                   <div className="brand-grid">
-                    {branding.map(({ id, name }) => <label key={id} className="brand-toggle">
+                    {[{ id: "title", name: replayTitle }, ...branding].map(({ id, name }) => <label key={id} className="brand-toggle">
                       <input type="checkbox" checked={enabled[id]}
                         onChange={event => setEnabled({ ...enabled, [id]: event.target.checked })} />
                       {name}
@@ -410,12 +463,20 @@ export default function Studio() {
                 <button type="button" className="icon-button reset-button" disabled={locked} aria-label="Kembali ke awal"
                   onClick={() => { setPlaying(false); seek(0); }}><RotateCcw size={16} /></button>
               </div>
-              <button type="button" className="export" onClick={download}
-                disabled={locked || loadPending || missingMedia}>
-                <Download size={18} />{locked ? `Merekam video… ${exporting}%` : "Unduh video"}
-              </button>
-              {(locked || exportMessage || missingMedia) &&
-                <p className="export-message" role="status">{locked ? "Biarkan tab ini terbuka selama ekspor." : exportMessage || (mode === "photo" ? "Tambahkan foto untuk mengunduh dengan latar foto." : "Tambahkan video untuk mengunduh dengan latar video.")}</p>}
+              <div className="export-actions">
+                <button type="button" className="export" onClick={download}
+                  disabled={locked || loadPending || missingMedia}>
+                  <Download size={18} />{recording ? `Merekam… ${exporting}%` : "Unduh video"}
+                </button>
+                <button type="button" className="export export-image" onClick={downloadImage}
+                  disabled={locked || loadPending || missingMedia}>
+                  <ImageIcon size={18} />{savingImage ? "Membuat PNG…" : "Unduh gambar"}
+                </button>
+              </div>
+              <p className="export-message" role="status">{recording ? "Biarkan tab ini terbuka selama ekspor." : exportMessage
+                || (missingMedia
+                  ? (mode === "photo" ? "Tambahkan foto untuk mengunduh dengan latar foto." : "Tambahkan video untuk mengunduh dengan latar video.")
+                  : "Geser slider untuk memilih frame PNG.")}</p>
             </div>
           </section>
         </div>

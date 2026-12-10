@@ -28,3 +28,4 @@ Impor repositori lewat **Add New → Project** di [Vercel](https://vercel.com/ne
 - FIT aktivitas perlu memuat setidaknya dua titik GPS dengan waktu berbeda. File FIT, foto, dan video diproses di browser. Aplikasi tidak mengirim file itu ke server atau menyimpannya ke penyimpanan persisten. Hasil video tersimpan sebagai unduhan saat kamu mengekspor.
 - Video diekspor dalam format Instagram Story 9:16 (1080 × 1920). Replay dengan foto dan tanpa media berdurasi 30 detik. Replay dengan klip mengikuti durasi video hingga 30 detik. Audio klip dibisukan.
 - Browser merekam MP4 jika tersedia atau WebM. Biarkan tab tetap aktif saat merekam.
+- Geser slider ke momen yang ingin disimpan, lalu klik **Unduh gambar** untuk mengekspor frame tersebut sebagai PNG 1080 × 1920. Judul dan kedua logo bisa ditampilkan atau disembunyikan secara terpisah untuk video maupun gambar.
