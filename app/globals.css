@@ -64,6 +64,7 @@ small { color: var(--muted); font-size: .75rem; }
 .segmented { display: grid; grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)); gap: 4px; border: 1px solid #e7e9df; border-radius: 9px; padding: 4px; background: #f0f2e9; }
 .segmented button { display: flex; align-items: center; justify-content: center; min-width: 0; gap: 6px; border: 1px solid transparent; background: transparent; padding: 7px 4px; color: #505e4e; border-radius: 6px; font-size: .8rem; font-weight: 670; }
 .segmented button svg { flex: none; }
+.metric-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .segmented button[aria-pressed="true"] { color: #263624; background: #fff; border-color: #dce2d4; box-shadow: 0 1px 2px #1d281312; }
 .segmented button:hover:not(:disabled) { color: #162713; }
 .media-controls { display: flex; align-items: center; gap: 6px; margin-top: 9px; }

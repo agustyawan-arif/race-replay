@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check, CircleOff, Crosshair, Download, Film, Gauge, Image as ImageIcon,
   Mountain, Pause, Play, RotateCcw, ScanLine, ShieldCheck, Upload, X, Zap,
 } from "lucide-react";
-import { clock, demo, kilometers, number, readActivity } from "../lib/activity";
-import { branding, maxReplayDuration, replayDuration, replayTitle, sourceUrl, story, titleFont } from "../lib/design";
+import { buildSmoothedMetrics, clock, demo, kilometers, number, readActivity } from "../lib/activity";
+import { branding, isSummaryFrame, maxReplayDuration, replayDuration, replayTitle, sourceUrl, story, summaryDuration, titleFont } from "../lib/design";
 import { drawReplay, exportReplay, loadMedia } from "../lib/render";
 
 const demoProgress = .43;
@@ -24,6 +24,11 @@ const mediaOptions = [
   { id: "none", label: "Tanpa media", Icon: CircleOff },
   { id: "photo", label: "Foto", Icon: ImageIcon },
   { id: "video", label: "Video", Icon: Film },
+];
+
+const metricModes = [
+  { id: "smooth", label: "Halus" },
+  { id: "detail", label: "Detail" },
 ];
 
 function Dropzone({ title, hint, accept, onFile, loaded, icon: Icon = Upload, disabled }) {
@@ -68,6 +73,7 @@ export default function Studio() {
   const [defaultPhoto, setDefaultPhoto] = useState(null);
   const [images, setImages] = useState({});
   const [template, setTemplate] = useState(templates[0]);
+  const [metricMode, setMetricMode] = useState("smooth");
   const [enabled, setEnabled] = useState(initialBranding);
   const [progress, setProgress] = useState(demoProgress);
   const [playing, setPlaying] = useState(false);
@@ -86,11 +92,15 @@ export default function Studio() {
   const activeMedia = assets[mode]?.element ?? (mode === "photo" ? defaultPhoto : null);
   const video = mode === "video" ? activeMedia : null;
   const duration = replayDuration(mode, video?.duration);
+  const smoothedMetrics = useMemo(() => metricMode === "smooth"
+    ? buildSmoothedMetrics(currentActivity, duration - summaryDuration) : [], [currentActivity, duration, metricMode]);
   const renderOptions = {
     activity: currentActivity, media: activeMedia, logos: images, enabled, demoMode, template: template.id,
+    duration, smoothedMetrics,
   };
   const optionsRef = useRef(renderOptions);
   const locked = exporting !== null;
+  const displayedProgress = locked ? exporting / 100 : progress;
   const loadPending = reading || !!loadingMedia;
   const missingMedia = mode !== "none" && !activeMedia;
 
@@ -328,6 +338,18 @@ export default function Studio() {
                   </div>
                 </section>
 
+                <section className="editor-section" aria-labelledby="metrics">
+                  <SectionTitle id="metrics">Tampilan metrik</SectionTitle>
+                  <div className="segmented metric-modes" role="group" aria-labelledby="metrics">
+                    {metricModes.map(({ id, label }) => (
+                      <button type="button" key={id} aria-pressed={metricMode === id} onClick={() => {
+                        setMetricMode(id);
+                        setExportMessage("");
+                      }}>{label}</button>
+                    ))}
+                  </div>
+                </section>
+
                 <section className="editor-section brand-section" aria-labelledby="logos">
                   <SectionTitle id="logos">Logo</SectionTitle>
                   <div className="brand-grid">
@@ -349,7 +371,9 @@ export default function Studio() {
             </div>
             <div className="stage">
               <canvas ref={canvas} width={720} height={1280}
-                aria-label={`Pratinjau ${template.name} dengan kecepatan, pace, elevasi, dan peta GPS`} />
+                aria-label={isSummaryFrame(duration, displayedProgress)
+                  ? `Ringkasan aktivitas. Jarak ${kilometers.format(currentActivity.meters / 1000)} km, durasi ${clock(currentActivity.seconds)}, elevasi naik ${currentActivity.climb == null ? "tidak tersedia" : `${number.format(currentActivity.climb)} m`}.`
+                  : `Pratinjau ${template.name} dengan kecepatan, pace, elevasi, dan peta GPS`} />
             </div>
             <div className="preview-footer">
               <div className="playback">
@@ -359,10 +383,10 @@ export default function Studio() {
                     setPlaying(!playing);
                   }}>{playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}</button>
                 <input className="scrubber" aria-label="Posisi video" type="range" min="0" max="1" step=".001"
-                  disabled={locked} value={locked ? exporting / 100 : progress}
-                  style={{ "--seek": `${(locked ? exporting / 100 : progress) * 100}%` }}
+                  disabled={locked} value={displayedProgress}
+                  style={{ "--seek": `${displayedProgress * 100}%` }}
                   onChange={event => { setPlaying(false); seek(Number(event.target.value)); }} />
-                <span className="timer">{String(Math.floor((locked ? exporting / 100 : progress) * duration)).padStart(2, "0")} / {duration ? secondsLabel.format(duration) : "—"} dtk</span>
+                <span className="timer">{String(Math.floor(displayedProgress * duration)).padStart(2, "0")} / {duration ? secondsLabel.format(duration) : "—"} dtk</span>
                 <button type="button" className="icon-button reset-button" disabled={locked} aria-label="Kembali ke awal"
                   onClick={() => { setPlaying(false); seek(0); }}><RotateCcw size={16} /></button>
               </div>
