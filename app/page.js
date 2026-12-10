@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { buildRouteHighlights, buildSmoothedMetrics, clock, demo, kilometers, number, readActivity } from "../lib/activity";
 import { branding, isSummaryFrame, maxReplayDuration, replayDuration, replayTitle, sourceUrl, story, summaryDuration, titleFont } from "../lib/design";
-import { drawReplay, exportReplay, loadMedia } from "../lib/render";
+import { drawReplay, exportReplay, loadMedia, previewVideoFrame } from "../lib/render";
 
 const demoProgress = .43;
 const secondsLabel = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
@@ -138,18 +138,10 @@ export default function Studio() {
 
   useEffect(() => {
     if (!video || playing || locked) return;
-    function redraw() {
-      if (canvas.current) drawReplay(canvas.current, optionsRef.current, frameProgress.current);
-    }
-    const frameEvents = ["loadeddata", "canplay", "seeked"];
-    for (const event of frameEvents) video.addEventListener(event, redraw);
     const time = videoTime(video, duration, frameProgress.current);
-    // Request a frame even when the browser only preloaded metadata at time zero.
-    const firstFrame = video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && time === 0;
-    video.currentTime = firstFrame ? Math.min(.001, video.duration / 2) : time;
-    return () => {
-      for (const event of frameEvents) video.removeEventListener(event, redraw);
-    };
+    return previewVideoFrame(video, time, () => {
+      if (canvas.current) drawReplay(canvas.current, optionsRef.current, frameProgress.current);
+    });
   }, [video, duration, playing, locked, progress]);
 
   useEffect(() => {
@@ -227,6 +219,7 @@ export default function Studio() {
       if (mediaUrls.current[type]) URL.revokeObjectURL(mediaUrls.current[type]);
       mediaUrls.current[type] = url;
       setAssets(previous => ({ ...previous, [type]: { name: file.name, element } }));
+      if (type === "video") seek(0);
       setExportMessage("");
     } catch (error) {
       URL.revokeObjectURL(url);
