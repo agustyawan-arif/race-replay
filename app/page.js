@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Check, CircleOff, Crosshair, Download, Film, Gauge, Image as ImageIcon,
+  Check, CircleHelp, CircleOff, Crosshair, Download, Film, Gauge, Image as ImageIcon,
   Mountain, Pause, Play, RotateCcw, ScanLine, ShieldCheck, Upload, X, Zap,
 } from "lucide-react";
 import { buildSmoothedMetrics, clock, demo, kilometers, number, readActivity } from "../lib/activity";
@@ -339,7 +339,16 @@ export default function Studio() {
                 </section>
 
                 <section className="editor-section" aria-labelledby="metrics">
-                  <SectionTitle id="metrics">Tampilan metrik</SectionTitle>
+                  <div className="section-title metrics-heading">
+                    <h2 id="metrics">Tampilan metrik</h2>
+                    <details className="metric-help">
+                      <summary aria-label="Bantuan tampilan metrik"><CircleHelp size={18} aria-hidden="true" /></summary>
+                      <div className="metric-help-content">
+                        <p><strong>Halus</strong> merata-ratakan pace, kecepatan, dan detak jantung agar angkanya lebih stabil.</p>
+                        <p><strong>Detail</strong> menampilkan metrik sesuai titik rekaman FIT sepanjang rute.</p>
+                      </div>
+                    </details>
+                  </div>
                   <div className="segmented metric-modes" role="group" aria-labelledby="metrics">
                     {metricModes.map(({ id, label }) => (
                       <button type="button" key={id} aria-pressed={metricMode === id} onClick={() => {

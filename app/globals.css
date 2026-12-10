@@ -48,6 +48,13 @@ h1 span { color: #65822c; }
 .section-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 13px; }
 .section-title h2 { font-weight: 770; font-size: 1.03rem; letter-spacing: -.025em; }
 .section-title > span { font-size: .78rem; color: var(--muted); }
+.metrics-heading { position: relative; align-items: center; }
+.metric-help summary { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; color: var(--muted); cursor: pointer; list-style: none; }
+.metric-help summary::-webkit-details-marker { display: none; }
+.metric-help summary:hover, .metric-help[open] summary { background: #edf1e6; color: var(--ink); }
+.metric-help summary:focus-visible { outline: 2px solid #56772e; outline-offset: 2px; }
+.metric-help-content { position: absolute; z-index: 2; inset-inline-end: 0; bottom: calc(100% + 6px); width: min(17rem, 100%); padding: 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); box-shadow: 0 5px 20px #26332324; color: var(--ink); font-size: .8rem; line-height: 1.4; }
+.metric-help-content p + p { margin-top: 8px; }
 
 .dropzone { display: flex; align-items: center; gap: 10px; border: 1px dashed #bbc6b3; border-radius: 11px; padding: 11px; position: relative; cursor: pointer; min-width: 0; min-height: 61px; background: #f6f8f0; transition: border .15s, background .15s; }
 .dropzone:hover, .dropzone.is-over { background: #ecf3df; border-color: #6d8658; }
