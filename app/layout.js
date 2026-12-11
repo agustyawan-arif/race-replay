@@ -1,5 +1,6 @@
 import "@fontsource/knewave/latin-400.css";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata = {
   title: "Race Replay by Nomadiction",
@@ -7,5 +8,12 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="id"><body>{children}</body></html>;
+  return (
+    <html lang="id">
+      <body>
+        {children}
+        <Analytics />
+      </body>
+    </html>
+  );
 }
